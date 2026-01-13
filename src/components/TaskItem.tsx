@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Task } from '../types/Task';
 import { useTaskContext } from '../context/TaskContext';
 
@@ -6,7 +7,25 @@ interface TaskItemProps {
 }
 
 export function TaskItem({ task }: TaskItemProps) {
-  const { toggleTask, deleteTask } = useTaskContext();
+  const { toggleTask, deleteTask, editTask } = useTaskContext();
+  const [isEditing, setIsEditing] = useState(false);
+  const [editValue, setEditValue] = useState(task.title);
+
+  const handleSave = () => {
+    if (editValue.trim()) {
+      editTask(task.id, editValue);
+      setIsEditing(false);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSave();
+    } else if (e.key === 'Escape') {
+      setIsEditing(false);
+      setEditValue(task.title);
+    }
+  };
 
   return (
     <li
@@ -25,7 +44,31 @@ export function TaskItem({ task }: TaskItemProps) {
         checked={task.completed}
         onChange={() => toggleTask(task.id)}
       />
-      <span style={{ flex: 1 }}>{task.title}</span>
+      {isEditing ? (
+        <input
+          type="text"
+          value={editValue}
+          onChange={(e) => setEditValue(e.target.value)}
+          onBlur={handleSave}
+          onKeyDown={handleKeyDown}
+          autoFocus
+          style={{
+            flex: 1,
+            padding: '5px 8px',
+            border: '2px solid #667eea',
+            borderRadius: '4px',
+            fontSize: '1rem',
+          }}
+        />
+      ) : (
+        <span
+          style={{ flex: 1, cursor: 'pointer' }}
+          onDoubleClick={() => setIsEditing(true)}
+          title="Double-click to edit"
+        >
+          {task.title}
+        </span>
+      )}
       <button onClick={() => deleteTask(task.id)}>Delete</button>
     </li>
   );
