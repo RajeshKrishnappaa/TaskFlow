@@ -216,6 +216,7 @@ li span {
   transition: all 0.3s ease;
   font-family: inherit;
   background: white;
+  color: #333;
 }
 
 .search-input:focus {
